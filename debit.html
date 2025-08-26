@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Debit</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script>
+function debit(event) {
+  event.preventDefault();
+
+  var value = sessionStorage.getItem('id');
+  console.log("User ID =", value);
+
+  let date = document.getElementById("dt").value;
+  let note = document.getElementById("des").value;
+  let amount = document.getElementById("amt").value;
+
+  // Convert yyyy-mm-dd → dd-mm-yyyy
+  let dateParts = date.split("-");
+  let formattedDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+
+  let url = `https://codingshika.com/APP/EXP/insert_debit.php?uid=${value}&date=${formattedDate}&note=${encodeURIComponent(note)}&debit=${amount}&credit=0`;
+
+  axios.get(url)
+    .then(res => {
+      console.log("API Response:", res.data);
+
+      if(res.data.status == 200 || (res.data.posts && res.data.posts.status == 200)) {
+        alert("Debit Successfully");
+        document.querySelector("form").reset();
+      } else {
+        alert("Debit Unsuccessfully");
+      }
+    })
+    .catch(err => {
+      console.error("Error:", err);
+      alert("Something went wrong.");
+    });
+}
+  </script>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+  <h2 class="mb-4 text-success">Add Debit</h2>
+
+  <form>
+    <div class="mb-3">
+      <label for="date" class="form-label">Date</label>
+      <input type="date" class="form-control" id="dt">
+    </div>
+    <div class="mb-3">
+      <label for="description" class="form-label">Description</label>
+      <input type="text" class="form-control" id="des">
+    </div>
+    <div class="mb-3">
+      <label for="amount" class="form-label">Amount</label>
+      <input type="number" class="form-control" id="amt">
+    </div>
+    <button type="submit" class="btn btn-success" onclick="debit(event)">Save Debit</button>
+    <a href="dashboard.html" class="btn btn-secondary">Back</a>
+  </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

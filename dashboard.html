@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaction Manager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #82a093;
+}
+.header {
+    background-color: #1F2A44;
+    padding: 20px;
+    text-align: center;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+.header h1 {
+    color: white;
+    font-weight: 600;
+    margin: 0;
+}
+.card {
+    background-color: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+</style>
+
+  
+  <script>
+    function loadBalance(event) {
+      event.preventDefault();
+
+      let uid = sessionStorage.getItem('id');
+      console.log("UID from sessionStorage:", uid);
+
+      axios.get(`https://codingshika.com/APP/EXP/opbal_list.php?uid=${uid}`)
+      .then(res => {
+          document.getElementById("cb").innerHTML = res.data.posts.post[0].OPBAL;
+      })
+      .catch(err => {
+          console.error("Axios Error:", err);
+          document.getElementById("cb").innerHTML = "Error";
+      });
+
+      axios.get(`https://codingshika.com/APP/EXP/transaction_list.php?uid=${uid}`)
+      .then(res => {
+        let transactions = res.data.posts.post;
+        console.log(transactions);
+
+        let totalCredit = 0;
+        let totalDebit = 0;
+
+        transactions.forEach(tx => {
+            totalCredit += parseFloat(tx.CREDIT) || 0;
+            totalDebit += parseFloat(tx.DEBIT) || 0;
+        });
+
+        document.getElementById("tc").innerText = totalCredit;
+        document.getElementById("td").innerText = totalDebit;
+        document.getElementById("add").innerText = totalCredit + totalDebit;
+        document.getElementById("sub").innerText = totalCredit - totalDebit;
+      })
+      .catch(err => {
+        console.error("Error loading transactions:", err);
+      });
+    }
+  </script>
+</head>
+<body onload="loadBalance(event)" background="images/dashboard.jpg">
+
+<!-- Logout Button (Top Right) -->
+<a href="login.html" class="btn btn-warning btn-lg" style="position: absolute; top: 15px; right: 15px;">
+  Log out
+</a><br><br><br><br>
+<div class="header">
+    <h1>Transaction Manager</h1>
+</div>
+
+<br><br>
+<center class="top-section">
+  
+  
+<div class="row">
+    <div class="col">
+        <div class="card p-3" style="width: 18rem;">
+            <img class="card-img-top" src="images/balance.png" style="width:50px; margin:auto;">
+            <div class="card-body text-center">
+                <h2 id="cb">00</h2>
+                <h5 class="card-title">CURRENT BALANCE</h5>
+            </div>
+        </div>
+    </div>
+</div>
+</center>
+<div class="container text-center mt-5">
+  <!-- Row for Add Credit & Add Debit -->
+  <div class="row text-center g-4 mt-4">
+    
+    <!-- Add Credit Card -->
+    <div class="col-md-6">
+      <div class="card p-4">
+        <img class="card-img-top" src="images/credit.png" alt="Add Credit" style="width:100px; margin:auto;">
+        <div class="card-body">
+          <h4>Add Credit</h4>
+          <p>Add new credit transaction to your account.</p>
+          <a href="credit.html" class="btn btn-success btn-lg w-100">Add Credit</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Debit Card -->
+    <div class="col-md-6">
+      <div class="card p-4">
+        <img class="card-img-top" src="images/debit.png" alt="Add Debit" style="width:100px; margin:auto;">
+        <div class="card-body">
+          <h4>Add Debit</h4>
+          <p>Add new debit transaction to your account.</p>
+          <a href="debit.html" class="btn btn-danger btn-lg w-100">Add Debit</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<br><br>
+
+<!-- Summary Cards -->
+<div class="row text-center p-4">
+  <div class="col">
+    <div class="card p-3" style="width: 18rem;">
+      <img class="card-img-top" src="images/credit.png" alt="" style="width:80px; margin:auto;">
+      <div class="card-body">
+        <h5>Total Credit</h5>
+        <h2 id="tc">00</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card p-3" style="width: 18rem;">
+      <img class="card-img-top" src="images/debit.png" alt="" style="width:80px; margin:auto;">
+      <div class="card-body">
+        <h5>Total Debit</h5>
+        <h2 id="td">00</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card p-3" style="width: 18rem;">
+      <img class="card-img-top" src="images/plus.png" alt="" style="width:80px; margin:auto;">
+      <div class="card-body">
+        <h5>Credit + Debit</h5>
+        <h2 id="add">00</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="card p-3" style="width: 18rem;">
+      <img class="card-img-top" src="images/minus.png" alt="" style="width:80px; margin:auto;">
+      <div class="card-body">
+        <h5>Credit - Debit</h5>
+        <h2 id="sub">00</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Transactions Button at Bottom -->
+<div class="text-center mb-5">
+  <a href="transactions.html" class="btn btn-primary btn-lg">View Transactions</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
